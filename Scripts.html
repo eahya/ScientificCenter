@@ -1,0 +1,572 @@
+<script>
+  const SessionStore = {
+    KEY_TOKEN: 'sc_session_token',
+    KEY_USER: 'sc_session_user',
+
+    getToken() {
+      try {
+        return localStorage.getItem(this.KEY_TOKEN) || sessionStorage.getItem(this.KEY_TOKEN) || '';
+      } catch (e) {
+        return '';
+      }
+    },
+
+    setSession(token, user) {
+      try {
+        localStorage.setItem(this.KEY_TOKEN, token);
+        localStorage.setItem(this.KEY_USER, JSON.stringify(user || {}));
+      } catch (e) {
+        try {
+          sessionStorage.setItem(this.KEY_TOKEN, token);
+          sessionStorage.setItem(this.KEY_USER, JSON.stringify(user || {}));
+        } catch (err) {}
+      }
+    },
+
+    getUser() {
+      try {
+        const raw = localStorage.getItem(this.KEY_USER) || sessionStorage.getItem(this.KEY_USER);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    clear() {
+      try {
+        localStorage.removeItem(this.KEY_TOKEN);
+        localStorage.removeItem(this.KEY_USER);
+      } catch (e) {}
+      try {
+        sessionStorage.removeItem(this.KEY_TOKEN);
+        sessionStorage.removeItem(this.KEY_USER);
+      } catch (e) {}
+    }
+  };
+
+  function callServer(fnName, payload) {
+    return new Promise((resolve, reject) => {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        reject(new Error('تعذّر الاتصال بخادم Google Apps Script. تأكد من فتح الصفحة عبر رابط Web App المنشور.'));
+        return;
+      }
+      const runner = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler((err) => {
+          const msg = (err && err.message) ? err.message : 'حدث خطأ أثناء الاتصال بالخادم.';
+          reject(new Error(msg));
+        });
+
+      if (payload === undefined) {
+        runner[fnName]();
+      } else {
+        runner[fnName](payload);
+      }
+    });
+  }
+
+  function navigateToPage(baseUrl, page) {
+    const cleanBase = (baseUrl || '').split('?')[0];
+    const targetUrl = cleanBase ? (cleanBase + '?page=' + encodeURIComponent(page)) : ('?page=' + encodeURIComponent(page));
+    try {
+      window.top.location.href = targetUrl;
+    } catch (e) {
+      window.location.href = targetUrl;
+    }
+  }
+
+  function showAlert(el, message, type) {
+    if (!el) return;
+    el.textContent = message;
+    el.className = 'alert-box show ' + (type || 'info');
+  }
+
+  function hideAlert(el) {
+    if (!el) return;
+    el.className = 'alert-box';
+    el.textContent = '';
+  }
+
+  function setButtonLoading(btn, isLoading, defaultText, loadingText) {
+    if (!btn) return;
+    btn.disabled = isLoading;
+    const textEl = btn.querySelector('.btn-text');
+    const spinEl = btn.querySelector('.spinner');
+    if (textEl) textEl.textContent = isLoading ? loadingText : defaultText;
+    if (spinEl) spinEl.classList.toggle('hidden', !isLoading);
+  }
+
+  function initPasswordToggles() {
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-password');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.setAttribute('aria-label', isPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+        const eyeOpen = btn.querySelector('.icon-eye-open');
+        const eyeClosed = btn.querySelector('.icon-eye-closed');
+        if (eyeOpen && eyeClosed) {
+          eyeOpen.classList.toggle('hidden', isPassword);
+          eyeClosed.classList.toggle('hidden', !isPassword);
+        }
+      });
+    });
+  }
+
+  function evaluatePasswordStrength(password) {
+    const p = String(password || '');
+    let score = 0;
+    const checks = {
+      length: p.length >= 8,
+      lower: /[a-z]/.test(p),
+      upper: /[A-Z]/.test(p),
+      number: /[0-9]/.test(p),
+      special: /[^A-Za-z0-9]/.test(p)
+    };
+    Object.values(checks).forEach((ok) => {
+      if (ok) score++;
+    });
+
+    const map = [
+      { label: 'ضعيفة جدًا', color: '#f43f5e', pct: 20 },
+      { label: 'ضعيفة', color: '#f43f5e', pct: 30 },
+      { label: 'متوسطة', color: '#f59e0b', pct: 50 },
+      { label: 'جيدة', color: '#eab308', pct: 70 },
+      { label: 'قوية', color: '#22d3ee', pct: 85 },
+      { label: 'ممتازة', color: '#10b981', pct: 100 }
+    ];
+    return { score, checks, ...map[score] };
+  }
+
+  function isValidEmailClient(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+  }
+
+  function initNeuralCanvas() {
+    const canvas = document.getElementById('neural-canvas');
+    if (!canvas) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let rafId = null;
+    let isRunning = true;
+    const mouse = { x: null, y: null, radius: 130 };
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      width = rect.width || window.innerWidth;
+      height = rect.height || window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildParticles();
+    }
+
+    function buildParticles() {
+      const isMobile = width < 768;
+      const count = isMobile ? 28 : Math.min(72, Math.floor((width * height) / 18000));
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 1.2,
+          color: i % 3 === 0 ? '#8b5cf6' : '#22d3ee'
+        });
+      }
+    }
+
+    function draw() {
+      if (!isRunning) return;
+      ctx.clearRect(0, 0, width, height);
+
+      const linkDist = width < 768 ? 105 : 138;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        if (mouse.x !== null && mouse.y !== null) {
+          const dxm = p.x - mouse.x;
+          const dym = p.y - mouse.y;
+          const dm = Math.hypot(dxm, dym);
+          if (dm < mouse.radius && dm > 0) {
+            const force = (mouse.radius - dm) / mouse.radius;
+            p.x += (dxm / dm) * force * 0.9;
+            p.y += (dym / dm) * force * 0.9;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.72;
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < linkDist) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = 'rgba(34, 211, 238, ' + ((1 - d / linkDist) * 0.24).toFixed(3) + ')';
+            ctx.lineWidth = 0.85;
+            ctx.globalAlpha = 1;
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(draw);
+    }
+
+    const host = canvas.parentElement || window;
+    host.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    host.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        isRunning = false;
+        if (rafId) cancelAnimationFrame(rafId);
+      } else if (!isRunning) {
+        isRunning = true;
+        rafId = requestAnimationFrame(draw);
+      }
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+    rafId = requestAnimationFrame(draw);
+  }
+
+  function initScrollReveal() {
+    const items = document.querySelectorAll('.reveal');
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach((el) => el.classList.add('visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    items.forEach((el) => observer.observe(el));
+  }
+
+  function initCardTilt() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        window.matchMedia('(pointer: coarse)').matches) return;
+
+    document.querySelectorAll('[data-tilt]').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  function initCounters() {
+    const counters = document.querySelectorAll('[data-counter]');
+    if (!counters.length) return;
+
+    function animateCounter(el) {
+      const target = parseInt(el.getAttribute('data-counter'), 10) || 0;
+      const suffix = el.getAttribute('data-suffix') || '';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = target + suffix;
+        return;
+      }
+
+      const duration = 1400;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(target * eased) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target + suffix;
+      }
+      requestAnimationFrame(step);
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      counters.forEach(animateCounter);
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+
+    counters.forEach((c) => observer.observe(c));
+  }
+
+  function initLoginPage(baseUrl) {
+    initPasswordToggles();
+    initNeuralCanvas();
+
+    const form = document.getElementById('loginForm');
+    const alertBox = document.getElementById('loginAlert');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+    const emailInput = document.getElementById('loginEmail');
+    const passInput = document.getElementById('loginPassword');
+
+    const existingToken = SessionStore.getToken();
+    if (existingToken) {
+      callServer('validateSession', existingToken)
+        .then((res) => {
+          if (res && res.valid) {
+            showAlert(alertBox, 'لديك جلسة نشطة بالفعل، جارٍ تحويلك إلى المركز العلمي...', 'info');
+            setTimeout(() => navigateToPage(baseUrl, 'center'), 650);
+          } else {
+            SessionStore.clear();
+          }
+        })
+        .catch(() => {});
+    }
+
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(alertBox);
+
+      const email = emailInput.value.trim();
+      const password = passInput.value;
+
+      if (!isValidEmailClient(email)) {
+        emailInput.classList.add('invalid');
+        showAlert(alertBox, 'يرجى إدخال بريد إلكتروني صحيح.', 'error');
+        return;
+      }
+      emailInput.classList.remove('invalid');
+
+      if (!password) {
+        passInput.classList.add('invalid');
+        showAlert(alertBox, 'يرجى إدخال كلمة المرور.', 'error');
+        return;
+      }
+      passInput.classList.remove('invalid');
+
+      setButtonLoading(submitBtn, true, 'تسجيل الدخول', 'جارٍ التحقق من البيانات...');
+      try {
+        const res = await callServer('loginUser', { email, password });
+        if (res && res.success) {
+          SessionStore.setSession(res.token, res.user);
+          showAlert(alertBox, res.message || 'تم تسجيل الدخول بنجاح!', 'success');
+          setTimeout(() => navigateToPage(baseUrl, 'center'), 750);
+        } else {
+          showAlert(alertBox, (res && res.message) || 'تعذّر تسجيل الدخول.', 'error');
+        }
+      } catch (err) {
+        showAlert(alertBox, err.message || 'تعذّر الاتصال بالخادم، تحقق من اتصال الإنترنت.', 'error');
+      } finally {
+        setButtonLoading(submitBtn, false, 'تسجيل الدخول', 'جارٍ التحقق من البيانات...');
+      }
+    });
+  }
+
+  function initSignupPage(baseUrl) {
+    initPasswordToggles();
+    initNeuralCanvas();
+
+    const form = document.getElementById('signupForm');
+    const alertBox = document.getElementById('signupAlert');
+    const submitBtn = document.getElementById('signupSubmitBtn');
+    const nameInput = document.getElementById('fullName');
+    const emailInput = document.getElementById('signupEmail');
+    const passInput = document.getElementById('signupPassword');
+    const confirmInput = document.getElementById('confirmPassword');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthLabel = document.getElementById('strengthLabel');
+    const matchHint = document.getElementById('matchHint');
+
+    function updateStrengthUI() {
+      const info = evaluatePasswordStrength(passInput.value);
+      strengthFill.style.width = (passInput.value ? info.pct : 0) + '%';
+      strengthFill.style.background = info.color;
+      strengthLabel.textContent = passInput.value ? ('قوة كلمة المرور: ' + info.label) : 'أدخل 8 أحرف على الأقل مع كبير وصغير ورقم ورمز';
+    }
+
+    function updateMatchUI() {
+      if (!confirmInput.value) {
+        matchHint.textContent = '';
+        matchHint.className = 'field-hint';
+        return;
+      }
+      if (confirmInput.value === passInput.value) {
+        matchHint.textContent = 'كلمتا المرور متطابقتان';
+        matchHint.className = 'field-hint ok';
+        confirmInput.classList.remove('invalid');
+      } else {
+        matchHint.textContent = 'كلمتا المرور غير متطابقتين';
+        matchHint.className = 'field-hint error';
+        confirmInput.classList.add('invalid');
+      }
+    }
+
+    if (passInput) passInput.addEventListener('input', () => { updateStrengthUI(); updateMatchUI(); });
+    if (confirmInput) confirmInput.addEventListener('input', updateMatchUI);
+
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(alertBox);
+
+      const fullName = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passInput.value;
+      const confirmPassword = confirmInput.value;
+
+      if (fullName.length < 3) {
+        showAlert(alertBox, 'يرجى إدخال الاسم الكامل (3 أحرف على الأقل).', 'error');
+        nameInput.focus();
+        return;
+      }
+      if (!isValidEmailClient(email)) {
+        showAlert(alertBox, 'يرجى إدخال بريد إلكتروني صحيح.', 'error');
+        emailInput.focus();
+        return;
+      }
+      const strength = evaluatePasswordStrength(password);
+      if (strength.score < 5) {
+        showAlert(alertBox, 'كلمة المرور غير قوية بما يكفي: يجب أن تحتوي على 8 أحرف على الأقل وحرف كبير وصغير ورقم ورمز خاص.', 'error');
+        passInput.focus();
+        return;
+      }
+      if (password !== confirmPassword) {
+        showAlert(alertBox, 'كلمتا المرور غير متطابقتين.', 'error');
+        confirmInput.focus();
+        return;
+      }
+
+      setButtonLoading(submitBtn, true, 'إنشاء الحساب', 'جارٍ حفظ البيانات بأمان...');
+      try {
+        const res = await callServer('registerUser', { fullName, email, password, confirmPassword });
+        if (res && res.success) {
+          showAlert(alertBox, res.message || 'تم إنشاء الحساب بنجاح!', 'success');
+          form.reset();
+          updateStrengthUI();
+          updateMatchUI();
+          setTimeout(() => navigateToPage(baseUrl, 'login'), 1200);
+        } else {
+          showAlert(alertBox, (res && res.message) || 'تعذّر إنشاء الحساب.', 'error');
+        }
+      } catch (err) {
+        showAlert(alertBox, err.message || 'تعذّر الاتصال بالخادم، حاول مجددًا.', 'error');
+      } finally {
+        setButtonLoading(submitBtn, false, 'إنشاء الحساب', 'جارٍ حفظ البيانات بأمان...');
+      }
+    });
+  }
+
+  function initCenterPage(baseUrl) {
+    initNeuralCanvas();
+    initScrollReveal();
+    initCardTilt();
+    initCounters();
+
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+    if (menuBtn && navLinks) {
+      menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+      navLinks.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => navLinks.classList.remove('open')));
+    }
+
+    const userPill = document.getElementById('userPill');
+    const userNameEl = document.getElementById('userDisplayName');
+    const loginNavBtn = document.getElementById('loginNavBtn');
+    const logoutNavBtn = document.getElementById('logoutNavBtn');
+    const logoutFooterBtn = document.getElementById('logoutFooterBtn');
+    const backTopBtn = document.getElementById('backToTopBtn');
+
+    if (backTopBtn) backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    function setLoggedInUI(user) {
+      if (userPill) userPill.classList.remove('hidden');
+      if (userNameEl) userNameEl.textContent = user.fullName || user.email;
+      if (loginNavBtn) loginNavBtn.classList.add('hidden');
+      if (logoutNavBtn) logoutNavBtn.classList.remove('hidden');
+      if (logoutFooterBtn) logoutFooterBtn.classList.remove('hidden');
+    }
+
+    function setGuestUI() {
+      if (userPill) userPill.classList.add('hidden');
+      if (loginNavBtn) loginNavBtn.classList.remove('hidden');
+      if (logoutNavBtn) logoutNavBtn.classList.add('hidden');
+      if (logoutFooterBtn) logoutFooterBtn.classList.add('hidden');
+    }
+
+    const token = SessionStore.getToken();
+    if (token) {
+      callServer('validateSession', token)
+        .then((res) => {
+          if (res && res.valid && res.user) {
+            SessionStore.setSession(token, res.user);
+            setLoggedInUI(res.user);
+          } else {
+            SessionStore.clear();
+            setGuestUI();
+          }
+        })
+        .catch(() => setGuestUI());
+    } else {
+      setGuestUI();
+    }
+
+    async function handleLogout(btn) {
+      const currentToken = SessionStore.getToken();
+      if (btn) btn.disabled = true;
+      try {
+        await callServer('logoutUser', currentToken);
+      } catch (e) {}
+      finally {
+        SessionStore.clear();
+        setGuestUI();
+        navigateToPage(baseUrl, 'login');
+      }
+    }
+
+    if (logoutNavBtn) logoutNavBtn.addEventListener('click', () => handleLogout(logoutNavBtn));
+    if (logoutFooterBtn) logoutFooterBtn.addEventListener('click', () => handleLogout(logoutFooterBtn));
+  }
+</script>

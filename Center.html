@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title><?= publicConfig.centerName ?> | <?= publicConfig.supervisorName ?></title>
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="nav-brand-dot" aria-hidden="true">AI</span>
+        <span><?= publicConfig.supervisorName ?></span>
+      </a>
+
+      <ul id="navLinks" class="nav-links">
+        <li><a href="#about">عن المركز</a></li>
+        <li><a href="#specializations">التخصصات</a></li>
+        <li><a href="#visuals">البيئة البحثية</a></li>
+        <li><a href="#stats">الإحصائيات</a></li>
+        <li><a href="#contact">التواصل</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div id="userPill" class="user-pill hidden" title="المستخدم المسجل دخوله">
+          <span class="user-dot"></span>
+          <span id="userDisplayName">مستخدم</span>
+        </div>
+
+        <a id="loginNavBtn" href="<?= baseUrl ?>?page=login" target="_top" class="btn btn-outline">تسجيل الدخول</a>
+        <button id="logoutNavBtn" type="button" class="btn btn-danger-outline hidden">تسجيل الخروج</button>
+
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="فتح القائمة">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section id="top" class="hero-section">
+    <canvas id="neural-canvas" aria-hidden="true"></canvas>
+
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">منصة علمية وبحثية متخصصة</div>
+        <h1 class="hero-title">
+          <?= publicConfig.centerName ?>
+          <br>
+          <span class="gradient-text"><?= publicConfig.heroTagline ?></span>
+        </h1>
+
+        <p class="hero-supervisor">تحت إشراف: <span><?= publicConfig.supervisorName ?></span></p>
+
+        <div class="hero-tags">
+          <span class="tech-chip"><bdi class="ltr-inline">Applied AI</bdi></span>
+          <span class="tech-chip"><bdi class="ltr-inline">Data Analysis</bdi></span>
+          <span class="tech-chip"><bdi class="ltr-inline">Machine Learning</bdi></span>
+        </div>
+
+        <p class="hero-desc"><?= publicConfig.heroDescription ?></p>
+
+        <div class="hero-cta">
+          <a href="#specializations" class="btn btn-primary">استكشف التخصصات</a>
+          <a href="#contact" class="btn btn-outline">تواصل معنا</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="portrait-frame">
+          <div class="portrait-inner">
+            <? if (publicConfig.supervisorPhotoUrl) { ?>
+              <img src="<?= publicConfig.supervisorPhotoUrl ?>" alt="<?= publicConfig.supervisorName ?>">
+            <? } else { ?>
+              <div class="portrait-placeholder-icon" aria-hidden="true">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div class="portrait-caption">
+                <strong><?= publicConfig.supervisorName ?></strong>
+                إطار مخصص للصورة الأكاديمية الرسمية
+                <br>
+                (يمكن استبدالها بإضافة رابط الصورة في <bdi class="ltr-inline">Code.gs</bdi>)
+              </div>
+            <? } ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-label">نبذة تعريفية</span>
+        <h2 class="section-title">عن <?= publicConfig.supervisorName ?> والمركز العلمي</h2>
+        <p class="section-subtitle"><?= publicConfig.supervisorTitle ?></p>
+      </div>
+
+      <div class="about-grid">
+        <article class="glass-card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"></path>
+            </svg>
+          </div>
+          <h3>نبذة أكاديمية</h3>
+          <p><?= publicConfig.aboutBio ?></p>
+        </article>
+
+        <article class="glass-card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.8 5.5 21l2-7.8L2 9h7l3-7z"></path>
+            </svg>
+          </div>
+          <h3>الرسالة العلمية</h3>
+          <p><?= publicConfig.missionText ?></p>
+        </article>
+
+        <article class="glass-card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <h3>الرؤية والاهتمامات</h3>
+          <p><?= publicConfig.visionText ?></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="specializations" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-label">المجالات العلمية</span>
+        <h2 class="section-title">التخصصات الرئيسية للمركز</h2>
+        <p class="section-subtitle">مسارات متكاملة تجمع بين النظرية العلمية والتطبيق العملي الحديث.</p>
+      </div>
+
+      <div class="specs-grid">
+        <article class="glass-card spec-card reveal" data-tilt>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <h3>تحليل البيانات</h3>
+          <span class="spec-en"><bdi class="ltr-inline">Data Analysis</bdi></span>
+          <p>تنظيف البيانات، استكشاف الأنماط، بناء المؤشرات، وتصميم لوحات عرض تدعم اتخاذ القرار المبني على الأدلة.</p>
+        </article>
+
+        <article class="glass-card spec-card reveal" data-tilt>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <line x1="9" y1="1" x2="9" y2="4"></line>
+              <line x1="15" y1="1" x2="15" y2="4"></line>
+              <line x1="9" y1="20" x2="9" y2="23"></line>
+              <line x1="15" y1="20" x2="15" y2="23"></line>
+            </svg>
+          </div>
+          <h3>الذكاء الاصطناعي التطبيقي</h3>
+          <span class="spec-en"><bdi class="ltr-inline">Applied AI</bdi></span>
+          <p>توظيف تقنيات الذكاء الاصطناعي الحديثة لبناء حلول عملية في التعليم، الأعمال، والبحث العلمي.</p>
+        </article>
+
+        <article class="glass-card spec-card reveal" data-tilt>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </div>
+          <h3>المشاريع العملية</h3>
+          <span class="spec-en"><bdi class="ltr-inline">Practical Projects</bdi></span>
+          <p>تنفيذ مشاريع متدرجة من جمع البيانات وحتى النمذجة وعرض النتائج بطريقة احترافية قابلة للقياس.</p>
+        </article>
+
+        <article class="glass-card spec-card reveal" data-tilt>
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="6" cy="6" r="2.5"></circle>
+              <circle cx="18" cy="6" r="2.5"></circle>
+              <circle cx="12" cy="18" r="2.5"></circle>
+              <line x1="8" y1="7.5" x2="10.8" y2="15.8"></line>
+              <line x1="16" y1="7.5" x2="13.2" y2="15.8"></line>
+              <line x1="8.5" y1="6" x2="15.5" y2="6"></line>
+            </svg>
+          </div>
+          <h3>التعلم الآلي</h3>
+          <span class="spec-en"><bdi class="ltr-inline">Machine Learning</bdi></span>
+          <p>بناء وتقييم نماذج التصنيف والتنبؤ والتجميع مع التركيز على دقة النتائج وقابلية التفسير.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="visuals" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-label">المحاور التطبيقية</span>
+        <h2 class="section-title">البيئة البحثية والتقنية</h2>
+        <p class="section-subtitle">تصورات بصرية قابلة للاستبدال بصور مرخصة عبر إعدادات <bdi class="ltr-inline">Code.gs</bdi>.</p>
+      </div>
+
+      <div class="visuals-grid">
+        <article class="glass-card visual-card reveal">
+          <div class="visual-media">
+            <? if (publicConfig.aiVisualUrl) { ?>
+              <img src="<?= publicConfig.aiVisualUrl ?>" alt="الذكاء الاصطناعي التطبيقي">
+            <? } else { ?>
+              <svg width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="38" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 5"/>
+                <circle cx="60" cy="60" r="22" stroke="#8b5cf6" stroke-opacity="0.7" stroke-width="2"/>
+                <circle cx="60" cy="60" r="7" fill="#22d3ee"/>
+                <circle cx="28" cy="40" r="4" fill="#8b5cf6"/>
+                <circle cx="92" cy="40" r="4" fill="#22d3ee"/>
+                <circle cx="60" cy="100" r="4" fill="#3b82f6"/>
+                <line x1="28" y1="40" x2="60" y2="60" stroke="#8b5cf6" stroke-opacity="0.6"/>
+                <line x1="92" y1="40" x2="60" y2="60" stroke="#22d3ee" stroke-opacity="0.6"/>
+                <line x1="60" y1="100" x2="60" y2="60" stroke="#3b82f6" stroke-opacity="0.6"/>
+              </svg>
+            <? } ?>
+          </div>
+          <div class="visual-body">
+            <h3>نماذج الذكاء الاصطناعي</h3>
+            <p>تصميم تجارب وتطبيقات ذكية تخدم الأهداف البحثية والعملية بكفاءة.</p>
+          </div>
+        </article>
+
+        <article class="glass-card visual-card reveal">
+          <div class="visual-media">
+            <? if (publicConfig.dataVisualUrl) { ?>
+              <img src="<?= publicConfig.dataVisualUrl ?>" alt="تحليل البيانات والرسوم البيانية">
+            <? } else { ?>
+              <svg width="160" height="100" viewBox="0 0 160 100" fill="none" aria-hidden="true">
+                <rect x="20" y="55" width="18" height="35" rx="4" fill="#2563eb" fill-opacity="0.7"/>
+                <rect x="48" y="38" width="18" height="52" rx="4" fill="#3b82f6" fill-opacity="0.8"/>
+                <rect x="76" y="25" width="18" height="65" rx="4" fill="#22d3ee" fill-opacity="0.85"/>
+                <rect x="104" y="42" width="18" height="48" rx="4" fill="#8b5cf6" fill-opacity="0.8"/>
+                <polyline points="20,48 56,30 85,18 113,34 140,12" stroke="#22d3ee" stroke-width="2.5" fill="none"/>
+                <circle cx="140" cy="12" r="4" fill="#22d3ee"/>
+              </svg>
+            <? } ?>
+          </div>
+          <div class="visual-body">
+            <h3>تحليل البيانات والرسوم البيانية</h3>
+            <p>تحويل البيانات الخام إلى مؤشرات واضحة وتقارير مرئية دقيقة.</p>
+          </div>
+        </article>
+
+        <article class="glass-card visual-card reveal">
+          <div class="visual-media">
+            <? if (publicConfig.researchVisualUrl) { ?>
+              <img src="<?= publicConfig.researchVisualUrl ?>" alt="بيئة بحثية أكاديمية">
+            <? } else { ?>
+              <svg width="130" height="110" viewBox="0 0 130 110" fill="none" aria-hidden="true">
+                <rect x="18" y="20" width="94" height="66" rx="10" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="2"/>
+                <line x1="34" y1="40" x2="96" y2="40" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="34" y1="54" x2="80" y2="54" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="34" y1="68" x2="66" y2="68" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="94" cy="68" r="7" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee"/>
+              </svg>
+            <? } ?>
+          </div>
+          <div class="visual-body">
+            <h3>البيئة البحثية الأكاديمية</h3>
+            <p>مساحة منظمة لتطوير الأوراق البحثية ومناقشة المشاريع العلمية.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-label">مؤشرات الأثر</span>
+        <h2 class="section-title">إحصائيات المركز</h2>
+      </div>
+
+      <div class="stats-grid">
+        <? for (var i = 0; i < publicConfig.stats.length; i++) { var st = publicConfig.stats[i]; ?>
+          <div class="glass-card stat-card reveal">
+            <div class="stat-number" data-counter="<?= st.value ?>" data-suffix="<?= st.suffix ?>">0<?= st.suffix ?></div>
+            <div class="stat-label"><?= st.label ?></div>
+          </div>
+        <? } ?>
+      </div>
+
+      <p class="demo-note">
+        ملاحظة: الأرقام المعروضة أعلاه تجريبية للتوضيح فقط، ويمكن تعديلها مباشرة من كائن
+        <bdi class="ltr-inline">CENTER_PUBLIC_CONFIG.stats</bdi> داخل ملف <bdi class="ltr-inline">Code.gs</bdi>.
+      </p>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="container">
+      <div class="cta-box reveal">
+        <span class="section-label">التواصل الأكاديمي</span>
+        <h2 class="section-title">هل لديك استفسار علمي أو مقترح مشروع؟</h2>
+        <p class="section-subtitle" style="max-width: 600px; margin: 0 auto;">
+          يمكنك ربط الأزرار أدناه بالبريد الإلكتروني الرسمي ورقم واتساب المعتمد من إعدادات ملف
+          <bdi class="ltr-inline">Code.gs</bdi>.
+        </p>
+
+        <div class="cta-actions">
+          <? if (publicConfig.contactEmail) { ?>
+            <a class="btn btn-primary" href="mailto:<?= publicConfig.contactEmail ?>">مراسلة عبر البريد الإلكتروني</a>
+          <? } else { ?>
+            <button type="button" class="btn btn-primary" disabled title="أضف البريد الإلكتروني داخل Code.gs">البريد الإلكتروني (غير مهيأ بعد)</button>
+          <? } ?>
+
+          <? if (publicConfig.contactWhatsapp) { ?>
+            <a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="https://wa.me/<?= publicConfig.contactWhatsapp ?>">التواصل عبر واتساب</a>
+          <? } else { ?>
+            <button type="button" class="btn btn-outline" disabled title="أضف رقم واتساب داخل Code.gs">واتساب (غير مهيأ بعد)</button>
+          <? } ?>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong><?= publicConfig.centerName ?></strong>
+          <div style="color: var(--text-secondary); font-size: 0.88rem;">تحت إشراف <?= publicConfig.supervisorName ?></div>
+        </div>
+
+        <nav class="footer-links" aria-label="روابط التذييل">
+          <a href="#about">عن المركز</a>
+          <a href="#specializations">التخصصات</a>
+          <a href="#visuals">البيئة البحثية</a>
+          <a href="#stats">الإحصائيات</a>
+          <a href="#contact">التواصل</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <?= publicConfig.copyrightYear ?> <?= publicConfig.centerName ?> — جميع الحقوق محفوظة.</span>
+        <div class="footer-tools">
+          <button id="backToTopBtn" type="button" class="btn btn-ghost" style="padding: 7px 14px; font-size: 0.84rem;">العودة إلى الأعلى ↑</button>
+          <button id="logoutFooterBtn" type="button" class="btn btn-danger-outline hidden" style="padding: 7px 14px; font-size: 0.84rem;">تسجيل الخروج</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <?!= include('Scripts'); ?>
+  <script>
+    initCenterPage('<?= baseUrl ?>');
+  </script>
+</body>
+</html>
